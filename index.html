@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>캔모어 카카오채널 운영 리포트 — 2026 상반기</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans KR', -apple-system, sans-serif;
+    background: #f0f2f5; color: #1a1a2e;
+    min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 48px 24px;
+  }
+  .wrapper { width: 100%; max-width: 640px; }
+  .header { text-align: center; margin-bottom: 48px; }
+  .header-title { font-size: 34px; font-weight: 800; color: #1a1a2e; letter-spacing: -0.5px; line-height: 1.2; }
+  .header-sub { font-size: 14px; color: #888; margin-top: 10px; font-weight: 400; }
+  .header-period { font-size: 12px; color: #bbb; margin-top: 6px; font-weight: 300; }
+  .section-label {
+    font-size: 11px; font-weight: 700; color: #aaa;
+    letter-spacing: 0.8px; text-transform: uppercase;
+    padding: 0 4px; margin-bottom: 10px; margin-top: 28px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: #e4e6ea; }
+  .section-label:first-child { margin-top: 0; }
+  .card-list { display: flex; flex-direction: column; gap: 12px; }
+  .card {
+    background: white; border-radius: 16px; padding: 26px 28px;
+    display: flex; align-items: center; gap: 20px;
+    text-decoration: none; color: inherit;
+    border: 1px solid #e8eaed;
+    transition: box-shadow 0.2s, transform 0.15s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .card:hover { box-shadow: 0 6px 24px rgba(0,0,0,0.10); transform: translateY(-2px); border-color: #c8d0e0; }
+  .card.archive { opacity: 0.65; }
+  .card.archive:hover { opacity: 1; }
+  .card-num {
+    width: 44px; height: 44px; background: #e8edf8; color: #3a5ba0;
+    border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 700; flex-shrink: 0;
+  }
+  .card.main .card-num { background: #3a5ba0; color: white; }
+  .card.analysis .card-num { background: #1a2e4a; color: white; }
+  .card.archive .card-num { background: #f0f0f0; color: #bbb; }
+  .card-content { flex: 1; }
+  .card-title { font-size: 16px; font-weight: 600; color: #1a1a2e; margin-bottom: 4px; line-height: 1.4; }
+  .card.archive .card-title { color: #999; font-weight: 400; }
+  .card-desc { font-size: 13px; color: #888; font-weight: 300; }
+  .card-arrow { color: #ccc; font-size: 18px; flex-shrink: 0; transition: color 0.2s, transform 0.2s; }
+  .card:hover .card-arrow { color: #3a5ba0; transform: translateX(3px); }
+  .badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px; margin-left: 8px; vertical-align: middle; }
+  .badge-new { background: #3a5ba0; color: white; }
+  .badge-arc { background: #e4e6ea; color: #aaa; }
+  .footer { text-align: center; margin-top: 40px; font-size: 12px; color: #bbb; font-weight: 300; }
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="header">
+    <div class="header-title">캔모어 카카오채널<br>운영 리포트 — 2026 상반기</div>
+    <div class="header-sub">채널 성장 · 메시지 발송 성과 · 콘텐츠 분석 · 캔모어 앱 지표 영향</div>
+    <div class="header-period">운영 기준: 전체 친구 대상 / 올라운드닥터스 멤버 제외 / 매주 화·목 정기 발송 (2026.01~06)</div>
+  </div>
+  <div class="card-list">
+
+    <div class="section-label">상반기 리포트</div>
+
+    <a class="card main" href="canmorekakao-2026H1.html">
+      <div class="card-num">1</div>
+      <div class="card-content">
+        <div class="card-title">2026년 상반기 운영 종합 리포트 <span class="badge badge-new">NEW</span></div>
+        <div class="card-desc">친구수 66→132명 · 메시지 50회 발송 성과 · 콘텐츠 TOP/BOTTOM · 임상 국면과 채널 지표 · 하반기 전략</div>
+      </div>
+      <div class="card-arrow">→</div>
+    </a>
+
+    <a class="card analysis" href="impact-analysis-2026H1.html">
+      <div class="card-num">2</div>
+      <div class="card-content">
+        <div class="card-title">카카오채널 운영 효과 분석 <span class="badge badge-new">NEW</span></div>
+        <div class="card-desc">메시지 발송일 vs 비발송일 — 앱실행률 +12.3%p · 증상기록률 +11.0%p (1~6월, 발송 에러일 역검증 포함)</div>
+      </div>
+      <div class="card-arrow">→</div>
+    </a>
+
+  </div>
+  <div class="footer">캔모어 카카오채널 · 올라운드닥터스 박지현</div>
+</div>
+</body>
+</html>

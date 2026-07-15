@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>카카오채널 운영에 따른 캔모어 주요 지표 변화 분석 — 2026 상반기</title>
+<style>
+  @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+
+  :root {
+    --navy: #1a2e4a;
+    --accent: #3a5ba0;
+    --accent-light: #dde8f5;
+    --bg: #f0f2f5;
+    --red: #e74c3c;
+
+    /* 월별 색 (1~3월은 1분기 리포트와 동일) */
+    --jan-color: #1e3a8a; --jan-bg: #eff6ff; --jan-bd: #bfdbfe;
+    --feb-color: #065f46; --feb-bg: #ecfdf5; --feb-bd: #6ee7b7;
+    --mar-color: #4c1d95; --mar-bg: #f5f3ff; --mar-bd: #c4b5fd;
+    --apr-color: #92400e; --apr-bg: #fffbeb; --apr-bd: #fde68a;
+    --may-color: #9d174d; --may-bg: #fdf2f8; --may-bd: #fbcfe8;
+    --jun-color: #115e59; --jun-bg: #f0fdfa; --jun-bd: #99f6e4;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard', -apple-system, sans-serif;
+    background: var(--bg); color: #333;
+    font-size: 14px; line-height: 1.6;
+  }
+
+  /* ── 헤더 ── */
+  .report-header { background: var(--navy); color: white; padding: 36px 0 32px; }
+  .report-header-inner { max-width: 900px; margin: 0 auto; padding: 0 24px; }
+  .report-header h1 {
+    font-size: 1.75rem; font-weight: 700; margin-bottom: 8px;
+    border-left: 6px solid #93c5fd; padding-left: 16px;
+  }
+  .period { font-size: 12px; color: rgba(255,255,255,0.6); margin-bottom: 3px; padding-left: 22px; }
+
+  .kpi-row { display: flex; gap: 0; flex-wrap: wrap; margin-top: 24px; }
+  .kpi-item { flex: 1; min-width: 140px; padding: 0 20px; border-right: 1px solid rgba(255,255,255,0.15); }
+  .kpi-item:first-child { padding-left: 0; }
+  .kpi-item:last-child { border-right: none; }
+  .kpi-item .kl { font-size: 0.72rem; color: rgba(255,255,255,0.6); margin-bottom: 4px; line-height: 1.4; }
+  .kpi-item .kv { font-size: 1.5rem; font-weight: 900; color: white; line-height: 1; }
+  .kpi-item .ks { font-size: 0.71rem; color: #a8c5f0; font-weight: 600; margin-top: 4px; line-height: 1.4; }
+
+  .back-link { display: inline-flex; align-items: center; gap: 6px; padding: 10px 24px; font-size: 12px; color: #666; background: white; border-bottom: 1px solid #e8eaed; text-decoration: none; width: 100%; }
+  .back-link:hover { color: var(--accent); }
+
+  /* ── 레이아웃 ── */
+  .content { max-width: 900px; margin: 0 auto; padding: 28px 24px 64px; }
+
+  .section {
+    background: #fff; border-radius: 20px;
+    border: 1px solid #e2e6ed;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.05);
+    margin-bottom: 20px; overflow: hidden;
+  }
+  .section-header {
+    padding: 20px 28px; border-bottom: 1px solid #f0f2f5;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-num {
+    width: 32px; height: 32px; background: var(--accent-light); color: var(--navy);
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; flex-shrink: 0;
+  }
+  .section-num.primary { background: var(--navy); color: white; }
+  .section-title { font-size: 1.05rem; font-weight: 700; color: var(--navy); }
+  .section-body { padding: 28px; }
+
+  /* ── 인사이트 박스 ── */
+  .insight {
+    background: #eef3fc; border-left: 4px solid var(--accent);
+    border-radius: 0 10px 10px 0; padding: 12px 16px;
+    font-size: 0.875rem; color: #2c3e6b; margin-top: 20px; line-height: 1.7;
+  }
+  .insight::before { content: "💡 "; }
+  .insight.warn { background: #fffbeb; border-color: #d97706; color: #7c3f00; }
+
+  /* ── 테이블 ── */
+  table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+  thead tr { background: #f7f8fa; }
+  th { padding: 11px 14px; text-align: center; font-weight: 700; color: #444; font-size: 0.8rem; border-bottom: 1.5px solid #e2e6ed; white-space: nowrap; }
+  th.left, td.left { text-align: left; }
+  td { padding: 11px 14px; text-align: center; border-bottom: 1px solid #f0f2f5; color: #333; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr.hl td { background: #f0f5ff; font-weight: 700; color: var(--navy); }
+
+  /* ── 합산 비교 박스 ── */
+  .compare-box {
+    border: 2px solid var(--accent); border-radius: 16px;
+    overflow: hidden; box-shadow: 0 4px 16px rgba(58,91,160,0.1);
+  }
+  .compare-header {
+    display: grid; grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid #e2e6ed;
+  }
+  .compare-header-cell { padding: 12px 24px; font-size: 0.8rem; font-weight: 700; }
+  .compare-header-cell.nosend { color: #555; background: #f7f8fa; border-right: 1px solid #e2e6ed; }
+  .compare-header-cell.send { background: var(--navy); color: white; }
+  .compare-row { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid #f0f2f5; }
+  .compare-row:last-child { border-bottom: none; }
+  .compare-cell { padding: 20px 24px; }
+  .compare-cell.nosend { border-right: 1px solid #f0f2f5; background: #fafafa; }
+  .compare-cell.send { background: #fff; }
+  .cc-label { font-size: 0.73rem; color: #888; margin-bottom: 6px; }
+  .cc-val { font-size: 2.1rem; font-weight: 900; line-height: 1; }
+  .cc-val.dim { color: #aaa; }
+  .cc-val.hi { color: #111; }
+  .cc-sub { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .cc-diff-val { font-size: 1rem; font-weight: 800; color: var(--red); }
+
+  /* ── 월별 카드 (3열) ── */
+  .month-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .month-card { border-radius: 14px; overflow: hidden; border: 1px solid #e2e6ed; }
+  .mc-head { padding: 12px 18px; font-size: 0.85rem; font-weight: 700; }
+  .mc-head.jan { background: var(--jan-bg); color: var(--jan-color); border-bottom: 1px solid var(--jan-bd); }
+  .mc-head.feb { background: var(--feb-bg); color: var(--feb-color); border-bottom: 1px solid var(--feb-bd); }
+  .mc-head.mar { background: var(--mar-bg); color: var(--mar-color); border-bottom: 1px solid var(--mar-bd); }
+  .mc-head.apr { background: var(--apr-bg); color: var(--apr-color); border-bottom: 1px solid var(--apr-bd); }
+  .mc-head.may { background: var(--may-bg); color: var(--may-color); border-bottom: 1px solid var(--may-bd); }
+  .mc-head.jun { background: var(--jun-bg); color: var(--jun-color); border-bottom: 1px solid var(--jun-bd); }
+  .mc-body { padding: 16px 18px; background: #fafafa; }
+  .mc-label { font-size: 0.73rem; font-weight: 700; color: #555; margin: 12px 0 5px; border-top: 1px solid #ebebeb; padding-top: 10px; }
+  .mc-label:first-child { margin-top: 0; border-top: none; padding-top: 0; }
+  .mc-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2px; }
+  .mc-row-label { font-size: 0.75rem; color: #777; }
+  .mc-val { font-size: 1.4rem; font-weight: 900; color: #111; line-height: 1; }
+  .mc-val-dim { font-size: 1.1rem; font-weight: 700; color: #999; line-height: 1; }
+  .mc-diff { margin-top: 6px; display: flex; justify-content: flex-end; }
+  .chip { display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 3px 8px; border-radius: 4px; }
+  .chip-up { background: #fee2e2; color: var(--red); }
+
+  .bar-diff-note {
+    display: flex; flex-direction: column; gap: 4px;
+    background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 8px;
+    padding: 10px 14px; margin-top: 12px; font-size: 0.78rem; color: #475569;
+  }
+  .bar-diff-note .dn-title { font-weight: 700; color: #333; margin-bottom: 2px; }
+  .bar-diff-note strong { color: var(--red); }
+
+  /* ── 요일 비교 ── */
+  .wd-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .wd-card { border-radius: 12px; border: 1px solid #e2e6ed; padding: 16px; background: #fafafa; }
+  .wd-card.tue { background: #f8fbff; border-color: #bfdbfe; }
+  .wd-card.thu { background: #f0fdf8; border-color: #a7f3d0; }
+  .wd-tag { display: inline-block; font-size: 0.78rem; font-weight: 700; color: white; padding: 3px 10px; border-radius: 12px; margin-bottom: 12px; }
+  .wd-tag.base { background: #94a3b8; }
+  .wd-tag.tue-tag { background: #1d4ed8; }
+  .wd-tag.thu-tag { background: #059669; }
+  .wd-stat { margin-bottom: 10px; }
+  .wd-stat-label { font-size: 0.73rem; color: #888; margin-bottom: 2px; }
+  .wd-stat-line { display: flex; align-items: baseline; gap: 6px; }
+  .wd-num { font-size: 1.35rem; font-weight: 900; color: #111; line-height: 1; }
+  .wd-num.dim { font-size: 1.1rem; color: #777; }
+  .wd-pct { font-size: 0.82rem; font-weight: 700; color: var(--red); }
+  .wd-dates { font-size: 0.68rem; color: #bbb; margin-top: 10px; line-height: 1.6; }
+
+  /* ── 막대그래프 (요일 편향 검증) ── */
+  .bar-block-title { font-size: 0.9rem; font-weight: 700; color: #222; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid #f0f2f5; }
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .bar-row-label { width: 150px; font-size: 0.76rem; font-weight: 600; flex-shrink: 0; color: #555; }
+  .bar-track { flex: 1; height: 26px; background: #f2f3f5; border-radius: 6px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 6px; display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; }
+  .bar-fill.send { background: #7faee8; }
+  .bar-fill.wkday { background: #c5dbf5; }
+  .bar-fill.wkend { background: #e5e7eb; }
+  .bar-val { font-size: 0.78rem; font-weight: 800; color: #1e3a8a; }
+  .bar-val.gray { color: #6b7280; }
+
+  /* ── 핵심 발견사항 ── */
+  .findings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  .finding-card { background: #fffde7; padding: 20px; border-radius: 12px; border-left: 5px solid #f59e0b; }
+  .finding-card h4 { font-size: 0.95rem; font-weight: 800; color: var(--navy); margin-bottom: 10px; }
+  .finding-card p { font-size: 0.875rem; color: #444; line-height: 1.75; }
+  .finding-card strong { color: #111; }
+  .role-badge {
+    background: var(--navy); color: #fff;
+    padding: 18px 24px; border-radius: 12px;
+    text-align: center; font-weight: 700; font-size: 1rem; line-height: 1.6;
+  }
+  .role-badge .hl { color: #93c5fd; font-size: 1.15rem; font-weight: 900; }
+
+  .footer { text-align: center; padding: 20px; font-size: 0.75rem; color: #aaa; }
+
+  @media (max-width: 680px) {
+    .month-grid-3, .wd-grid, .findings-grid { grid-template-columns: 1fr; }
+    .compare-header, .compare-row { grid-template-columns: 1fr; }
+    .compare-cell.nosend { border-right: none; border-bottom: 1px solid #f0f2f5; }
+    .kpi-item { flex: 0 0 50%; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.1); padding: 10px 0; }
+    .kpi-item:last-child { border-bottom: none; }
+    .report-header { padding: 24px 0; }
+    .report-header h1 { font-size: 1.3rem; }
+    .content { padding: 16px 12px; }
+    .bar-row-label { width: 100px; }
+  }
+</style>
+</head>
+<body>
+
+<a class="back-link" href="index.html">← 카카오채널 운영 리포트 목록으로</a>
+
+<div class="report-header">
+  <div class="report-header-inner">
+    <h1>카카오채널 운영에 따른 캔모어 주요 지표 변화 분석 — 2026 상반기</h1>
+    <div class="period">분석 기간: 2026.01.01 ~ 2026.06.30 &nbsp;(정기 발송 50회 전 기간 · 1/1 신년 인사, 5/19 발송 에러일은 집계 제외)</div>
+    <div class="period">분석 방법: 메시지 발송일 vs 비발송일 — 앱실행률 · 증상기록률 비교 (실제 이용자 대비 비율 기준)</div>
+
+    <div class="kpi-row">
+      <div class="kpi-item">
+        <div class="kl">상반기 합산 발송일 <span style="color:#93c5fd;font-weight:700;">앱실행률</span></div>
+        <div class="kv">74.5%</div>
+        <div class="ks">vs 비발송일 62.2% · 차이 +12.3%p</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kl">상반기 합산 발송일 <span style="color:#93c5fd;font-weight:700;">증상기록률</span></div>
+        <div class="kv">65.8%</div>
+        <div class="ks">vs 비발송일 54.8% · 차이 +11.0%p</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kl"><span style="color:#93c5fd;font-weight:700;">6개월 연속</span> 발송 효과 확인</div>
+        <div class="kv">+9~15%p</div>
+        <div class="ks">앱실행률 기준 월별 격차 · 역전 0개월</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- Executive Summary -->
+  <div class="section" style="border-left:5px solid var(--accent)">
+    <div class="section-header">
+      <div class="section-num" style="background:var(--navy);color:white;font-size:11px">✦</div>
+      <div class="section-title">Executive Summary</div>
+    </div>
+    <div class="section-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #e2e6ed;border-radius:12px;overflow:hidden">
+
+        <div style="padding:16px 20px;border-right:1px solid #e2e6ed;border-bottom:1px solid #e2e6ed">
+          <div style="font-size:0.72rem;font-weight:700;color:#94a3b8;letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px">📱 발송일 앱실행률</div>
+          <div style="font-size:1.5rem;font-weight:900;color:var(--navy);line-height:1">74.5% <span style="font-size:0.85rem;font-weight:600;color:#e74c3c">↑ +12.3%p</span></div>
+          <div style="font-size:0.8rem;color:#666;margin-top:5px">비발송일 62.2% 대비 · 정기 발송 50회 전 기간 일관 확인</div>
+        </div>
+
+        <div style="padding:16px 20px;border-bottom:1px solid #e2e6ed">
+          <div style="font-size:0.72rem;font-weight:700;color:#94a3b8;letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px">📝 발송일 증상기록률</div>
+          <div style="font-size:1.5rem;font-weight:900;color:var(--navy);line-height:1">65.8% <span style="font-size:0.85rem;font-weight:600;color:#e74c3c">↑ +11.0%p</span></div>
+          <div style="font-size:0.8rem;color:#666;margin-top:5px">비발송일 54.8% 대비 · 1~3월 분석과 동일 수준의 격차 유지</div>
+        </div>
+
+        <div style="padding:16px 20px;border-right:1px solid #e2e6ed">
+          <div style="font-size:0.72rem;font-weight:700;color:#94a3b8;letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px">⚠️ 발송 에러일(5/19) 역방향 검증</div>
+          <div style="font-size:0.95rem;font-weight:800;color:var(--navy);line-height:1.5">발송 누락일, 지표가 비발송일 수준으로 하락</div>
+          <div style="font-size:0.8rem;color:#666;margin-top:4px">앱실행률 58.1%·증상기록률 41.9% — 정상 화요일(74.4%·62.9%) 대비 급락</div>
+        </div>
+
+        <div style="padding:16px 20px">
+          <div style="font-size:0.72rem;font-weight:700;color:#94a3b8;letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px">⚡ 핵심 결론</div>
+          <div style="font-size:0.95rem;font-weight:800;color:var(--navy);line-height:1.5">요일 무관 · 발송 자체가 핵심 변수</div>
+          <div style="font-size:0.8rem;color:#666;margin-top:4px">화(+11.5%p)·목(+13.1%p) 동일 수준 — 6월 증상기록률 격차 축소(+6.5%p)는 하반기 관찰 포인트</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- 분석 방법 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">📋</div>
+      <div class="section-title">분석 방법 및 기준</div>
+    </div>
+    <div class="section-body">
+      <table>
+        <thead>
+          <tr>
+            <th class="left">구분</th>
+            <th class="left">메시지 발송 방식</th>
+            <th class="left">기준 요일</th>
+            <th>발송일 수</th>
+            <th>비발송일 수</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="left" style="color:var(--jan-color);font-weight:700;">1월</td>
+            <td class="left">전체 친구 정기 발송</td>
+            <td class="left">매주 <strong>화·목요일</strong></td>
+            <td>8일 <span style="color:#aaa;font-size:0.75rem;">(1/1 신년 인사 제외)</span></td>
+            <td>22일</td>
+          </tr>
+          <tr>
+            <td class="left" style="color:var(--feb-color);font-weight:700;">2월</td>
+            <td class="left">전체 친구 정기 발송</td>
+            <td class="left">매주 <strong>화·목요일</strong></td>
+            <td>8일</td>
+            <td>20일</td>
+          </tr>
+          <tr>
+            <td class="left" style="color:var(--mar-color);font-weight:700;">3월</td>
+            <td class="left">전체 친구 정기 발송</td>
+            <td class="left">매주 <strong>화·목요일</strong></td>
+            <td>9일</td>
+            <td>22일</td>
+          </tr>
+          <tr>
+            <td class="left" style="color:var(--apr-color);font-weight:700;">4월</td>
+            <td class="left">전체 친구 정기 발송</td>
+            <td class="left">매주 <strong>화·목요일</strong></td>
+            <td>9일</td>
+            <td>21일</td>
+          </tr>
+          <tr>
+            <td class="left" style="color:var(--may-color);font-weight:700;">5월</td>
+            <td class="left">전체 친구 정기 발송</td>
+            <td class="left">매주 <strong>화·목요일</strong></td>
+            <td>7일 <span style="color:#aaa;font-size:0.75rem;">(5/19 발송 에러 제외)</span></td>
+            <td>23일</td>
+          </tr>
+          <tr>
+            <td class="left" style="color:var(--jun-color);font-weight:700;">6월</td>
+            <td class="left">전체 친구 정기 발송</td>
+            <td class="left">매주 <strong>화·목요일</strong></td>
+            <td>9일</td>
+            <td>21일</td>
+          </tr>
+          <tr class="hl">
+            <td class="left"><strong>합산</strong></td>
+            <td class="left" colspan="2">1~6월 (정기 발송 50회와 일치)</td>
+            <td><strong>50일</strong></td>
+            <td><strong>129일</strong></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div style="margin-top:14px; padding:12px 16px; background:#f8f9fb; border-radius:10px; font-size:0.8rem; color:#555; line-height:1.8;">
+        <strong style="color:#333; display:block; margin-bottom:4px;">📐 지표 산출 기준</strong>
+        증상기록률(%) = 해당 일자 증상기록자수 ÷ 실제이용자수(완료·중단 제외) × 100<br>
+        앱실행률(%) = 해당 일자 앱실행자수 ÷ 실제이용자수(완료·중단 제외) × 100<br>
+        <span style="color:#888;font-size:0.75rem;">※ 실제이용자수는 그라파나 일별 실측값(완료·중단 제외) 사용 — 월평균 39~43명 수준 유지 후 6월 35.4명으로 감소. 합산 비율은 1~3월 리포트와 동일하게 일자별 평균 기준으로 산출함.</span>
+      </div>
+
+      <div class="insight warn">1~3월 리포트와의 수치 차이 안내: 1분기 효과 분석은 일별 이용자수 데이터가 없어 <strong>1월 기준 역산 추정 모수(약 43명)를 2·3월에도 고정 적용</strong>했음. 본 리포트는 실제 일별 이용자수를 반영해 재산출 — 2·3월 실제 모수(월평균 39.4·39.9명)가 추정치보다 적었던 만큼 비율 수준이 소폭 상향 조정됨(1~3월 합산 발송일 앱실행률 71.1% → 75.0%). 다만 <strong>발송일 vs 비발송일 격차는 1분기 발표치(+11.1%p/+10.2%p)와 유사한 +11.8%p/+11.0%p</strong>로, 분석 결론에는 변함 없음.</div>
+    </div>
+  </div>
+
+  <!-- 1. 합산 비교 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num primary">1</div>
+      <div class="section-title">메시지 발송일 vs 비발송일 — 상반기 합산</div>
+    </div>
+    <div class="section-body">
+      <div class="compare-box">
+        <div class="compare-header">
+          <div class="compare-header-cell nosend">📅 비발송일 <span style="color:#999;font-weight:500;font-size:0.72rem;">(129일)</span></div>
+          <div class="compare-header-cell send">📨 발송일 <span style="color:#93c5fd;font-weight:500;font-size:0.72rem;">(50일)</span></div>
+        </div>
+        <div class="compare-row">
+          <div class="compare-cell nosend">
+            <div class="cc-label">앱실행률</div>
+            <div class="cc-val dim">62.2%</div>
+          </div>
+          <div class="compare-cell send">
+            <div class="cc-label">앱실행률</div>
+            <div class="cc-val hi">74.5%</div>
+            <div class="cc-sub">
+              <span class="cc-diff-val">↑ +12.3%p</span>
+            </div>
+          </div>
+        </div>
+        <div class="compare-row">
+          <div class="compare-cell nosend">
+            <div class="cc-label">증상기록률</div>
+            <div class="cc-val dim">54.8%</div>
+          </div>
+          <div class="compare-cell send">
+            <div class="cc-label">증상기록률</div>
+            <div class="cc-val hi">65.8%</div>
+            <div class="cc-sub">
+              <span class="cc-diff-val">↑ +11.0%p</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="insight">상반기 합산 기준(179일), 카카오채널 메시지 발송일에 앱실행률 <strong>+12.3%p</strong>, 증상기록률 <strong>+11.0%p</strong> 상승하는 패턴이 6개월 연속으로 관찰됨. 12~1월(+11.7%p/+11.1%p) → 1~3월(+11.1%p/+10.2%p) → 상반기 전체까지 <strong>사실상 동일한 크기의 발송 효과가 유지</strong> — 초기 반짝 효과가 아닌 구조적 패턴임을 확인.</div>
+    </div>
+  </div>
+
+  <!-- 2. 월별 비교 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num primary">2</div>
+      <div class="section-title">메시지 발송일 vs 비발송일 — 월별 비교</div>
+    </div>
+    <div class="section-body">
+
+      <div class="month-grid-3">
+        <!-- 1월 -->
+        <div class="month-card">
+          <div class="mc-head jan">📅 1월 — 화·목 발송 (8회)</div>
+          <div class="mc-body">
+            <div class="mc-label">앱실행률</div>
+            <div class="mc-row"><span class="mc-row-label">비발송(22일)</span><span class="mc-val-dim">60.8%</span></div>
+            <div class="mc-row"><span class="mc-row-label">발송(8일)</span><span class="mc-val">76.0%</span></div>
+            <div class="mc-diff"><span class="chip chip-up">↑ +15.2%p</span></div>
+            <div class="mc-label">증상기록률</div>
+            <div class="mc-row"><span class="mc-row-label">비발송(22일)</span><span class="mc-val-dim">54.2%</span></div>
+            <div class="mc-row"><span class="mc-row-label">발송(8일)</span><span class="mc-val">68.4%</span></div>
+            <div class="mc-diff"><span class="chip chip-up">↑ +14.2%p</span></div>
+          </div>
+        </div>
+        <!-- 2월 -->
+        <div class="month-card">
+          <div class="mc-head feb">📅 2월 — 화·목 발송 (8회)</div>
+          <div class="mc-body">
+            <div class="mc-label">앱실행률</div>
+            <div class="mc-row"><span class="mc-row-label">비발송(20일)</span><span class="mc-val-dim">65.8%</span></div>
+            <div class="mc-row"><span class="mc-row-label">발송(8일)</span><span class="mc-val">75.2%</span></div>
+            <div class="mc-diff"><span class="chip chip-up">↑ +9.4%p</span></div>
+            <div class="mc-label">증상기록률</div>
+            <div class="mc-row"><span class="mc-row-label">비발송(20일)</span><span class="mc-val-dim">58.9%</span></div>
+            <div class="mc-row"><span class="mc-row-label">발송(8일)</span><span class="mc-val">68.2%</span></div>
+            <div class="mc-diff"><span class="chip chip-up">↑ +9.3%p</span></div>
+          </div>
+        </div>
+        <!-- 3월 -->
+        <div class="month-card">
+          <div class="mc-head mar">📅 3월 — 화·목 발송 (9회)</div>
+          <div class="mc-body">
+            <div class="mc-label">앱실행률</div>
+            <div class="mc-row"><span class="mc-row-label">비발송(22일)</span><span class="mc-val-dim">63.2%</span></div>
+            <div class="mc-row"><span class="mc-row-label">발송(9일)</span><span class="mc-val">73.9%</span></div>
+            <div class="mc-diff"><span class="chip chip-up">↑ +10.7%p</span></div>
+            <div class="mc-label">증상기록률</div>
+            <div class="mc-row"><span class="mc-row-label">비발송(22일)</span><span class="mc-val-dim">57.9%</span></div>
+            <div class="mc-row"><span class="mc-row-label">발송(9일)</span><span class="mc-val">67.4%</span></div>
+            <div class="mc-diff"><span class="chip chip-up">↑ +9.5%p</span></div>
+          </div>
+        </div>
+        <!-- 4월 -->
+        <div class="month-card">
+          <div class="mc-head apr">📅 4월 — 화·목 발송 (9회)</div>
+          <div class="mc-body">
+            <div class="mc-label">앱실행률</div>
+            <div class="mc-row"><span class="mc-row-label">비발송(21일)</span><span class="mc-val-dim">58.8%</span></div>
+            <div class="mc-row"><span class="mc-row-label">발송(9일)</span><span class="mc-val">72.8%</span></div>
+            <div class="mc-diff"><span class="chip chip-up">↑ +14.0%p</span></div>
+            <div class="mc-label">증상기록률</div>
+            <div class="mc-row"><span class="mc-row-label">비발송(21일)</span><span class="mc-val-dim">51.1%</span></div>
+            <div class="mc-row"><span class="mc-row-label">발송(9일)</span><span class="mc-val">64.6%</span></div>
+            <div class="mc-diff"><span class="chip chip-up">↑ +13.5%p</span></div>
+          </div>
+        </div>
+        <!-- 5월 -->
+        <div class="month-card">
+          <div class="mc-head may">📅 5월 — 화·목 발송 (7회)</div>
+          <div class="mc-body">
+            <div class="mc-label">앱실행률</div>
+            <div class="mc-row"><span class="mc-row-label">비발송(23일)</span><span class="mc-val-dim">61.0%</span></div>
+            <div class="mc-row"><span class="mc-row-label">발송(7일)</span><span class="mc-val">74.4%</span></div>
+            <div class="mc-diff"><span class="chip chip-up">↑ +13.4%p</span></div>
+            <div class="mc-label">증상기록률</div>
+            <div class="mc-row"><span class="mc-row-label">비발송(23일)</span><span class="mc-val-dim">52.3%</span></div>
+            <div class="mc-row"><span class="mc-row-label">발송(7일)</span><span class="mc-val">64.9%</span></div>
+            <div class="mc-diff"><span class="chip chip-up">↑ +12.6%p</span></div>
+          </div>
+        </div>
+        <!-- 6월 -->
+        <div class="month-card">
+          <div class="mc-head jun">📅 6월 — 화·목 발송 (9회)</div>
+          <div class="mc-body">
+            <div class="mc-label">앱실행률</div>
+            <div class="mc-row"><span class="mc-row-label">비발송(21일)</span><span class="mc-val-dim">64.0%</span></div>
+            <div class="mc-row"><span class="mc-row-label">발송(9일)</span><span class="mc-val">75.0%</span></div>
+            <div class="mc-diff"><span class="chip chip-up">↑ +11.0%p</span></div>
+            <div class="mc-label">증상기록률</div>
+            <div class="mc-row"><span class="mc-row-label">비발송(21일)</span><span class="mc-val-dim">55.0%</span></div>
+            <div class="mc-row"><span class="mc-row-label">발송(9일)</span><span class="mc-val">61.5%</span></div>
+            <div class="mc-diff"><span class="chip chip-up">↑ +6.5%p</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bar-diff-note">
+        <span class="dn-title">📈 월별 격차 추이 (앱실행률 기준)</span>
+        <span>1월 <strong>+15.2%p</strong> → 2월 <strong>+9.4%p</strong> → 3월 <strong>+10.7%p</strong> → 4월 <strong>+14.0%p</strong> → 5월 <strong>+13.4%p</strong> → 6월 <strong>+11.0%p</strong> &nbsp;— 6개월 전 구간 양(+) 유지, 효과 소진 없음</span>
+      </div>
+      <div class="bar-diff-note">
+        <span class="dn-title">📈 월별 격차 추이 (증상기록률 기준)</span>
+        <span>1월 <strong>+14.2%p</strong> → 2월 <strong>+9.3%p</strong> → 3월 <strong>+9.5%p</strong> → 4월 <strong>+13.5%p</strong> → 5월 <strong>+12.6%p</strong> → 6월 <strong>+6.5%p</strong> &nbsp;— 6월 반기 최저로 축소</span>
+      </div>
+
+      <div class="insight">2~3월에 한 자릿수로 좁혀졌던 격차가 4~5월에 재확대되는 등 <strong>6개월 내내 발송일이 비발송일 대비 일관되게 높은 수치</strong>를 유지. 주목할 변화는 6월 — <strong>앱실행률 격차는 +11.0%p로 유지된 반면 증상기록률 격차만 +6.5%p로 반기 최저</strong>, 메시지를 받고 앱은 여는데 증상 기록까지는 이어지지 않는 경향이 처음 나타남 (배경 해석은 핵심 발견사항 참조).</div>
+    </div>
+  </div>
+
+  <!-- 3. 화요일 vs 목요일 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <div class="section-title">화요일 vs 목요일 발송 효과 비교 — 상반기 합산</div>
+    </div>
+    <div class="section-body">
+      <div style="font-size:0.875rem;color:#555;margin-bottom:16px;">화·목 각 25회씩 발송. 비발송일(129일) 기준 대비 상승폭 비교.</div>
+      <div class="wd-grid">
+        <div class="wd-card">
+          <div class="wd-tag base">기준 · 비발송일</div>
+          <div class="wd-stat">
+            <div class="wd-stat-label">앱실행률</div>
+            <div class="wd-stat-line"><span class="wd-num dim">62.2%</span></div>
+          </div>
+          <div class="wd-stat">
+            <div class="wd-stat-label">증상기록률</div>
+            <div class="wd-stat-line"><span class="wd-num dim">54.8%</span></div>
+          </div>
+          <div class="wd-dates">월·수·금·토·일 (129일)</div>
+        </div>
+        <div class="wd-card tue">
+          <div class="wd-tag tue-tag">화요일 발송</div>
+          <div class="wd-stat">
+            <div class="wd-stat-label">앱실행률</div>
+            <div class="wd-stat-line">
+              <span class="wd-num">73.7%</span>
+              <span class="wd-pct">+11.5%p</span>
+            </div>
+          </div>
+          <div class="wd-stat">
+            <div class="wd-stat-label">증상기록률</div>
+            <div class="wd-stat-line">
+              <span class="wd-num">64.6%</span>
+              <span class="wd-pct">+9.8%p</span>
+            </div>
+          </div>
+          <div class="wd-dates">1/6 ~ 6/30 매주 화요일 25회<br>(5/19 발송 에러일 제외)</div>
+        </div>
+        <div class="wd-card thu">
+          <div class="wd-tag thu-tag">목요일 발송</div>
+          <div class="wd-stat">
+            <div class="wd-stat-label">앱실행률</div>
+            <div class="wd-stat-line">
+              <span class="wd-num">75.3%</span>
+              <span class="wd-pct">+13.1%p</span>
+            </div>
+          </div>
+          <div class="wd-stat">
+            <div class="wd-stat-label">증상기록률</div>
+            <div class="wd-stat-line">
+              <span class="wd-num">67.0%</span>
+              <span class="wd-pct">+12.2%p</span>
+            </div>
+          </div>
+          <div class="wd-dates">1/8 ~ 6/25 매주 목요일 25회<br>(1/1 신년 인사 제외)</div>
+        </div>
+      </div>
+      <div class="insight">화(앱 +11.5%p, 증상 +9.8%p)와 목(앱 +13.1%p, 증상 +12.2%p)의 발송 효과는 <strong>사실상 동일한 수준</strong>. 목요일이 소폭 높게 나타나지만 유의미한 차이로 보기 어려움. 요일 자체보다 <strong>메시지 발송 자체가 행동 전환의 핵심 변수</strong>임이 상반기 6개월 데이터로 재확인됨 — 1~3월 분석과 동일한 결론.</div>
+    </div>
+  </div>
+
+  <!-- 4. 5/19 자연실험 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <div class="section-title">발송 에러일(5/19)의 역방향 검증</div>
+    </div>
+    <div class="section-body">
+      <div style="font-size:0.875rem;color:#555;margin-bottom:16px;">5/19(화)은 정기 발송이 에러로 나가지 못한 날. 메시지만 빠지고 요일 등 다른 조건은 동일해, 발송 효과를 역방향으로 확인할 수 있는 사례.</div>
+      <div class="compare-box" style="border-color:#d97706; box-shadow:0 4px 16px rgba(217,119,6,0.1);">
+        <div class="compare-header">
+          <div class="compare-header-cell send" style="background:#1a2e4a;">📨 5월 정상 발송 화요일 <span style="color:#93c5fd;font-weight:500;font-size:0.72rem;">(5/5 · 5/12 · 5/26)</span></div>
+          <div class="compare-header-cell nosend" style="border-right:none; border-left:1px solid #e2e6ed;">⚠️ 5/19 — 발송 에러일 (화)</div>
+        </div>
+        <div class="compare-row">
+          <div class="compare-cell send" style="border-right:1px solid #f0f2f5;">
+            <div class="cc-label">앱실행률</div>
+            <div class="cc-val hi">74.4%</div>
+          </div>
+          <div class="compare-cell nosend" style="border-right:none;">
+            <div class="cc-label">앱실행률</div>
+            <div class="cc-val dim">58.1%</div>
+            <div class="cc-sub"><span style="font-size:0.78rem;color:#92400e;font-weight:700;">5월 비발송일 평균(61.0%) 수준으로 하락</span></div>
+          </div>
+        </div>
+        <div class="compare-row">
+          <div class="compare-cell send" style="border-right:1px solid #f0f2f5;">
+            <div class="cc-label">증상기록률</div>
+            <div class="cc-val hi">62.9%</div>
+          </div>
+          <div class="compare-cell nosend" style="border-right:none;">
+            <div class="cc-label">증상기록률</div>
+            <div class="cc-val dim">41.9%</div>
+            <div class="cc-sub"><span style="font-size:0.78rem;color:#92400e;font-weight:700;">5월 비발송일 평균(52.3%)보다도 10%p 낮음</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="insight">같은 5월의 같은 화요일인데도, <strong>메시지가 나가지 않은 5/19은 앱실행률이 비발송일 수준으로, 증상기록률은 그보다도 낮게 하락</strong>. 발송일의 지표 상승이 요일이나 계절 요인이 아니라 <strong>메시지 발송 그 자체에서 나온다는 역방향 검증</strong>. 단, 단일 사례(1일)인 점은 감안 필요.</div>
+    </div>
+  </div>
+
+  <!-- 5. 요일 편향 검증 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <div class="section-title">요일 편향 검증 — 주말 제외 비교</div>
+    </div>
+    <div class="section-body">
+      <div style="font-size:0.875rem;color:#555;margin-bottom:16px;">비발송일에는 앱 사용이 원래 적은 주말이 포함되어 있어, 발송 효과가 과대평가될 수 있음. 주말을 제외하고 <strong>같은 주중끼리(화·목 vs 월·수·금)</strong> 비교해 검증.</div>
+
+      <div class="bar-block-title">앱실행률</div>
+      <div class="bar-row">
+        <div class="bar-row-label">발송일 (화·목)</div>
+        <div class="bar-track"><div class="bar-fill send" style="width:100%;"><span class="bar-val">74.5%</span></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-row-label">주중 비발송 (월·수·금)</div>
+        <div class="bar-track"><div class="bar-fill wkday" style="width:89.5%;"><span class="bar-val">66.7%</span></div></div>
+      </div>
+      <div class="bar-row" style="margin-bottom:20px;">
+        <div class="bar-row-label">주말 (토·일)</div>
+        <div class="bar-track"><div class="bar-fill wkend" style="width:74.5%;"><span class="bar-val gray">55.5%</span></div></div>
+      </div>
+
+      <div class="bar-block-title">증상기록률</div>
+      <div class="bar-row">
+        <div class="bar-row-label">발송일 (화·목)</div>
+        <div class="bar-track"><div class="bar-fill send" style="width:100%;"><span class="bar-val">65.8%</span></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-row-label">주중 비발송 (월·수·금)</div>
+        <div class="bar-track"><div class="bar-fill wkday" style="width:89.1%;"><span class="bar-val">58.6%</span></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-row-label">주말 (토·일)</div>
+        <div class="bar-track"><div class="bar-fill wkend" style="width:74.9%;"><span class="bar-val gray">49.3%</span></div></div>
+      </div>
+
+      <div class="insight">주말을 제외하고 주중끼리만 비교해도 발송일이 앱실행률 <strong>+7.8%p</strong>, 증상기록률 <strong>+7.2%p</strong> 높음 — 발송 효과는 주말 효과를 걷어내도 유지됨. 전체 비발송일 대비 격차(+12.3%p/+11.0%p)에는 주말의 낮은 사용률이 일부 반영되어 있으므로, <strong>보수적으로는 +7%p 수준이 순수 발송 효과의 하한선</strong>으로 볼 수 있음.</div>
+    </div>
+  </div>
+
+  <!-- 핵심 발견사항 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num" style="background:var(--navy);color:white;">🎯</div>
+      <div class="section-title">핵심 발견사항</div>
+    </div>
+    <div class="section-body">
+      <div class="findings-grid">
+        <div class="finding-card">
+          <h4>📈 발송일 지표 상승 — 6개월 연속 확인</h4>
+          <p>1~6월 모두 메시지 발송 요일에 앱실행률·증상기록률이 비발송 요일 대비 일관되게 높게 나타남. 합산 기준 앱실행률 <strong>+12.3%p</strong>, 증상기록률 <strong>+11.0%p</strong> — 12~1월·1~3월 분석과 동일한 크기의 효과가 유지되며, 격차 역전 0개월.</p>
+        </div>
+        <div class="finding-card">
+          <h4>⚠️ 발송 에러일이 보여준 역방향 검증</h4>
+          <p>발송이 누락된 5/19(화)은 같은 요일·같은 달인데도 앱실행률 58.1%·증상기록률 41.9%로 <strong>비발송일 수준 이하까지 하락</strong>(정상 화요일 74.4%·62.9%). 메시지 발송 자체가 당일 앱 행동을 직접 견인함을 반대 방향에서 확인.</p>
+        </div>
+        <div class="finding-card">
+          <h4>⚡ 발송 당일 즉시성 구조 — 요일 무관</h4>
+          <p>화요일(앱 +11.5%p)·목요일(+13.1%p) 모두 동일하게 높은 상승폭, 주중끼리 비교해도 +7%p대 유지. Push 기반 메시지가 앱 재방문과 증상 기록을 <strong>당일 직접 트리거</strong>하는 구조. 요일보다 발송 자체가 핵심 변수.</p>
+        </div>
+        <div class="finding-card">
+          <h4>🔍 6월, 앱은 여는데 기록은 줄어드는 첫 신호</h4>
+          <p>6월 앱실행률 격차는 +11.0%p로 유지된 반면 <strong>증상기록률 격차만 +6.5%p로 반기 최저</strong>. 치료 종료자 비중 확대·이용자 모수 감소(월평균 42.4→35.4명) 국면과 겹침 — 메시지의 '기록 유도력' 변화 여부를 하반기 월별로 관찰할 필요. 현시점에서는 추이 기록에 그침 (운영 변경 제언 아님).</p>
+        </div>
+      </div>
+      <div class="role-badge">
+        카카오채널의 핵심 역할: 단순 "인지"가 아닌 <span class="hl">"행동 유도(Trigger)" 채널</span>로 캔모어 앱 사용을 직접 견인 — 상반기 6개월 전 구간에서 재확인
+      </div>
+    </div>
+  </div>
+
+</div>
+<div class="footer">데이터 출처: 캔모어 일일트래픽 데이터 — 앱실행자수·증상기록자수·실제이용자수(완료·중단 제외) (그라파나, 2026-07-13 추출) &nbsp;/&nbsp; 분석 기간: 2026.01.01 ~ 2026.06.30 &nbsp;/&nbsp; 지표 기준: 실제 이용자 대비 비율(%) · 일자별 평균 · 발송일 50일 vs 비발송일 129일 (1/1·5/19 제외)</div>
+</body>
+</html>
